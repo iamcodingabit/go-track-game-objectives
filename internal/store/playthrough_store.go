@@ -34,6 +34,11 @@ type Playthrough struct {
 	PlatformID int64
 }
 
+type PlaythroughDetail struct {
+	Game Game
+	Platform Platform
+}
+
 type PlaythroughStore struct { 
 	db *sql.DB
 }
