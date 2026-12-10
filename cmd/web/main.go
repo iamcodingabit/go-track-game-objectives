@@ -4,7 +4,6 @@ import (
 	
 	"iamcodingabit/go-track-game-objectives/internal/handler"
 	"iamcodingabit/go-track-game-objectives/internal/store"
-	"iamcodingabit/go-track-game-objectives/internal/web"
 	
 	"log"
 	"net/http"
@@ -20,7 +19,6 @@ func main(){
 	db.MakeMigrations()
 
 	handler, err := handler.NewHandler(db)
-	gameWebHandler := web.NewGameWebHandler(db)
 
 	router := http.NewServeMux();
 	router.HandleFunc("GET /api/games", handler.Game.GetAllGamesHandler)
@@ -36,8 +34,6 @@ func main(){
 
 	//router.HandleFunc("GET /api/playthroughs", )//GET ALL PLAYTHROUGHS
 	//GET ONE PLAYTHROUGH WITH OBJECTIVES
-
-	router.HandleFunc("GET /", gameWebHandler.GetAllGamesHandler)
 
 
 	http.ListenAndServe(":8080", router)
