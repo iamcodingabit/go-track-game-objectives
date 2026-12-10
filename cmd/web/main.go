@@ -18,19 +18,19 @@ func main(){
 	defer db.Close()
 	db.MakeMigrations()
 
-	handler, err := handler.NewHandler(db)
+	h, err := handler.NewHandler(db)
 
 	router := http.NewServeMux();
-	router.HandleFunc("GET /api/games", handler.Game.GetAllGamesHandler)
-	router.HandleFunc("GET /api/game/{id}", handler.Game.GetGameByIdHandler)
-	router.HandleFunc("DELETE /api/game/{id}", handler.Game.DeleteGameHandler)
-	router.HandleFunc("POST /api/game", handler.Game.AddGameHandler)
-	router.HandleFunc("PATCH /api/game/{id}", handler.Game.UpdateGameFieldHandler)
+	router.HandleFunc("GET /api/games", h.Game.GetAllGamesHandler)
+	router.HandleFunc("GET /api/game/{id}", h.Game.GetGameByIdHandler)
+	router.HandleFunc("DELETE /api/game/{id}", h.Game.DeleteGameHandler)
+	router.HandleFunc("POST /api/game", h.Game.AddGameHandler)
+	router.HandleFunc("PATCH /api/game/{id}", h.Game.UpdateGameFieldHandler)
 
-	router.HandleFunc("GET /api/platforms", handler.Platform.GetAllPlatformHandler)
-	router.HandleFunc("POST /api/platform", handler.Platform.AddNewPlatformHandler)
-	router.HandleFunc("DELETE /api/platform/{id}", handler.Platform.DeletePlatformHandler) //DELETE PLATFORM DETAIL
-	router.HandleFunc("PATCH /api/platform/{id}", handler.Platform.UpdatePlatformHandler)//UPDATE PLATFORM DETAIL
+	router.HandleFunc("GET /api/platforms", h.Platform.GetAllPlatformHandler)
+	router.HandleFunc("POST /api/platform", h.Platform.AddNewPlatformHandler)
+	router.HandleFunc("DELETE /api/platform/{id}", h.Platform.DeletePlatformHandler) //DELETE PLATFORM DETAIL
+	router.HandleFunc("PATCH /api/platform/{id}", h.Platform.UpdatePlatformHandler)//UPDATE PLATFORM DETAIL
 
 	//router.HandleFunc("GET /api/playthroughs", )//GET ALL PLAYTHROUGHS
 	//GET ONE PLAYTHROUGH WITH OBJECTIVES
