@@ -26,8 +26,7 @@ func (ph *PlatformHandler) GetAllPlatformHandler(w http.ResponseWriter, r *http.
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(platforms)
+	writeResponse(w, platforms)
 }
 
 func (ph *PlatformHandler) AddNewPlatformHandler(w http.ResponseWriter, r *http.Request){
@@ -47,9 +46,7 @@ func (ph *PlatformHandler) AddNewPlatformHandler(w http.ResponseWriter, r *http.
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{
+	writeResponse(w, map[string]string{
 		"message": "platform successfully inserted",
 		"id": strconv.Itoa(res.ID),
 		"name": res.Name,

@@ -11,14 +11,16 @@ import (
 
 
 func main(){
-	db, err := store.NewStore("journal.db")
+	db, err := store.OpenDB("journal.db")
 	if(err != nil){
 		log.Fatal(err)
 	}
 	defer db.Close()
-	db.MakeMigrations()
+	
+	store, err := store.NewStore(db)
+	store.MakeMigrations()
 
-	h, err := handler.NewHandler(db)
+	h, err := handler.NewHandler(store)
 
 	router := http.NewServeMux();
 	router.HandleFunc("GET /api/games", h.Game.GetAllGamesHandler)

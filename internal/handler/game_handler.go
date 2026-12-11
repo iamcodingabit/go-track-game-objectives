@@ -26,8 +26,7 @@ func(gh *GameHandler) GetAllGamesHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(games)
+	writeResponse(w, games)
 }
 
 func(gh *GameHandler) GetGameByIdHandler(w http.ResponseWriter, r *http.Request){
@@ -44,8 +43,7 @@ func(gh *GameHandler) GetGameByIdHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(game)
+	writeResponse(w, game)
 }
 
 func (gh *GameHandler) DeleteGameHandler(w http.ResponseWriter, r *http.Request){
@@ -60,9 +58,7 @@ func (gh *GameHandler) DeleteGameHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 	
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{
+	writeResponse(w, map[string]string{
 		"message": "deleted successfully",
 		"title":   deletedTitle,
 	})
@@ -113,9 +109,7 @@ func(gh *GameHandler) UpdateGameFieldHandler(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{
+	writeResponse(w, map[string]string{
 		"message": "new game successfully added",
 		"id": strconv.Itoa(res.ID),
 		"title": res.Title,

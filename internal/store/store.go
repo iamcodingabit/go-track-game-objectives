@@ -5,7 +5,6 @@ import (
 	"embed"
 	"io/fs"
 	"log"
-	_ "modernc.org/sqlite"
 )
 
 type Store struct {
@@ -15,28 +14,13 @@ type Store struct {
 	Playthrough *PlaythroughStore
 }
 
-func NewStore (dbPath string ) (*Store, error) {
-	if dbPath == "" {
-		dbPath = "journal.db"
-	}
-
-	db, err := sql.Open("sqlite", dbPath)
-	if err != nil {
-		log.Fatalf("Failed to connect to the database: %s", err.Error())
-	}
-
-	log.Println("Database connection successful")
-
+func NewStore (db *sql.DB) (*Store, error) {
 	return &Store{
 		db: db, 
 		Games: &GameStore{db: db},
 		Platform: &PlatformStore{db: db},
 		Playthrough: &PlaythroughStore{db: db},
 	}, nil
-}
-
-func (s *Store) Close() error {
-	return s.db.Close()
 }
 
 //go:embed db_queries/schema.sql
