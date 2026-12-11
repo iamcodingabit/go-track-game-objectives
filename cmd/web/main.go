@@ -32,7 +32,7 @@ func main(){
 	router.HandleFunc("DELETE /api/platform/{id}", h.Platform.DeletePlatformHandler) //DELETE PLATFORM DETAIL
 	router.HandleFunc("PATCH /api/platform/{id}", h.Platform.UpdatePlatformHandler)//UPDATE PLATFORM DETAIL
 
-	//router.HandleFunc("GET /api/playthroughs", )//GET ALL PLAYTHROUGHS
+	router.HandleFunc("GET /api/playthroughs", h.Playthrough.GetAllPlaythroughHandler)//GET ALL PLAYTHROUGHS
 	//GET ONE PLAYTHROUGH WITH OBJECTIVES
 
 
