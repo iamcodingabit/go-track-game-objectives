@@ -85,9 +85,7 @@ func(gh *GameHandler) AddGameHandler(w http.ResponseWriter, r *http.Request){
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	json.NewEncoder(w).Encode(map[string]string{
+	writeResponse(w, map[string]string{
 		"message": "new game successfully added",
 		"title": res,
 	})

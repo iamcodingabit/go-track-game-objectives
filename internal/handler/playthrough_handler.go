@@ -1,7 +1,6 @@
 package handler
 
 import (
-	"encoding/json"
 	"iamcodingabit/go-track-game-objectives/internal/store"
 	"net/http"
 )
@@ -23,6 +22,5 @@ func (ph *PlaythroughHandler) GetAllPlaythroughHandler(w http.ResponseWriter, r 
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(playthroughs)
+	writeResponse(w, playthroughs)
 }
