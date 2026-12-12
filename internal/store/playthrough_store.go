@@ -56,7 +56,7 @@ type PlaythroughObjective struct {
 	Objective_Type string
 	Description string
 	Priority int
-	Is_Completed bool
+	Is_Completed int64
 	Parent_ID any
 	Playthrough_ID int
 }
@@ -87,7 +87,13 @@ func (ps *PlaythroughStore) List(ctx context.Context) ([]Playthrough, error) {
 
 func (ps *PlaythroughStore) GetObjectivesByPlaythroughId(id int64, ctx context.Context) (PlaythroughComplete, error) {
 	var playthrough Playthrough
-	query := `SELECT playthrough.id, playthrough.name, playthrough.description, playthrough.status, playthrough.game_id, playthrough.platform_id FROM playthrough
+	query := `SELECT playthrough.id, 
+	playthrough.name, 
+	playthrough.description, 
+	playthrough.status, 
+	playthrough.game_id, 
+	playthrough.platform_id 
+	FROM playthrough
 	WHERE playthrough.id = $1;`
 
 	var detail PlaythroughDetail
@@ -125,7 +131,7 @@ func (ps *PlaythroughStore) getPlaythroughDetail(detail *PlaythroughDetail, play
 	query := `SELECT game.title, platform.name
 	FROM playthrough
 	INNER JOIN game ON game.id = playthrough.game_id
-	INNER JOIN platform ON platform.id = platform_id
+	INNER JOIN platform ON platform.id = playthrough.platform_id
 	WHERE playthrough.id = $1;`
 
 	rows := ps.db.QueryRowContext(ctx, query, playthrough_id)
@@ -175,4 +181,56 @@ func (ps *PlaythroughStore) getPlaythroughObjectives(objectives *[]PlaythroughOb
 	}
 
 	return nil
+}
+
+type UpdatedPlaythrough struct {
+	Name string
+	Is_Completed int64
+}
+
+/*
+Using playthrough_id to update objective
+*/
+func (ps *PlaythroughStore) UpdateObjectiveStatus(ctx context.Context, objective_id int64) (UpdatedPlaythrough, error){
+	var updated UpdatedPlaythrough
+	is_completed := ps.checkObjectiveIsCompleted(ctx, objective_id)
+
+	query := `UPDATE objective
+	SET is_completed = $1
+	WHERE objective.id = $2
+	RETURNING name, is_completed`
+
+	rows := ps.db.QueryRowContext(ctx, query, is_completed, objective_id)
+	err := rows.Err(); if err!= nil{
+		return updated, err
+	}
+	rows.Scan(&updated.Name,
+		&updated.Is_Completed,
+	)
+
+	return updated, nil
+}
+
+func (ps *PlaythroughStore) checkObjectiveIsCompleted(ctx context.Context, objective_id int64)int64{
+	var currentStatus int64
+	var updatedStatus int64
+
+	query := `SELECT is_completed
+	FROM objective
+	WHERE objective.id = $1
+	`
+
+	rows := ps.db.QueryRowContext(ctx, query, objective_id)
+	rows.Scan(&currentStatus)
+
+	switch currentStatus{
+		case 1:
+			updatedStatus = 0
+		case 0: 
+			updatedStatus = 1
+		default:
+			updatedStatus = 0
+	}
+
+	return updatedStatus
 }

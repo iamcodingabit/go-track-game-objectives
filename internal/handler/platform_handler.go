@@ -87,9 +87,8 @@ func(ph *PlatformHandler) UpdatePlatformHandler(w http.ResponseWriter, r *http.R
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
 	}
-	
-	idStr := r.PathValue("id")
-	id, err := strconv.ParseInt(idStr, 10, 64)
+
+	id, err := getIdFromPath(r)
 	if err != nil {
 		return
 	}
