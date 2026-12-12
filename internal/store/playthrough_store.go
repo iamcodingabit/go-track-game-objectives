@@ -170,5 +170,9 @@ func (ps *PlaythroughStore) getPlaythroughObjectives(objectives *[]PlaythroughOb
 		*objectives = append(*objectives, objective)
 	}
 
+	err = rows.Err(); if err != nil {
+		return err
+	}
+
 	return nil
 }
