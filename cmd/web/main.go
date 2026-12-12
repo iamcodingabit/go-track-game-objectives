@@ -35,6 +35,7 @@ func main(){
 	router.HandleFunc("PATCH /api/platform/{id}", h.Platform.UpdatePlatformHandler)//UPDATE PLATFORM DETAIL
 
 	router.HandleFunc("GET /api/playthroughs", h.Playthrough.GetAllPlaythroughHandler)//GET ALL PLAYTHROUGHS
+	router.HandleFunc("GET /api/playthrough/{id}", h.Playthrough.GetPlaythroughObjectivesHandler)
 	//GET ONE PLAYTHROUGH WITH OBJECTIVES
 
 

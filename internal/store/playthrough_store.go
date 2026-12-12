@@ -26,25 +26,42 @@ type Playthrough struct {
 */
 
 type Playthrough struct {
-	ID int64
-	Name string
+	ID          int64
+	Name        string
 	Description string
-	Status string
-	GameID int64
-	PlatformID int64
+	Status      string
+	GameID      int64
+	PlatformID  int64
 }
 
-type PlaythroughDetail struct {
-	Game Game
-	Platform Platform
-}
 
-type PlaythroughStore struct { 
+type PlaythroughStore struct {
 	db *sql.DB
 }
 
+type PlaythroughDetail struct {
+	Game_Name     string
+	Platform_Name string
+}
 
-func (ps *PlaythroughStore) List(ctx context.Context) ([]Playthrough, error){
+type PlaythroughComplete struct {
+	Playthrough Playthrough
+	Game_Info   PlaythroughDetail
+	Objectives []PlaythroughObjective
+}
+
+type PlaythroughObjective struct {
+ 	ID int
+	Name string
+	Objective_Type string
+	Description string
+	Priority int
+	Is_Completed bool
+	Parent_ID any
+	Playthrough_ID int
+}
+
+func (ps *PlaythroughStore) List(ctx context.Context) ([]Playthrough, error) {
 	rows, err := ps.db.QueryContext(ctx, `SELECT id, name, description, status, game_id, platform_id FROM playthrough`)
 	if err != nil {
 		return nil, err
@@ -52,18 +69,106 @@ func (ps *PlaythroughStore) List(ctx context.Context) ([]Playthrough, error){
 	defer rows.Close()
 
 	playthroughs := []Playthrough{}
-	
+
 	for rows.Next() {
 		var playthrough Playthrough
 		if err := rows.Scan(&playthrough.ID, &playthrough.Name, &playthrough.Description, &playthrough.Status, &playthrough.GameID, &playthrough.PlatformID); err != nil {
 			return nil, err
 		}
 		playthroughs = append(playthroughs, playthrough)
-	}	
+	}
 
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
 
 	return playthroughs, nil
+}
+
+func (ps *PlaythroughStore) GetObjectivesByPlaythroughId(id int64, ctx context.Context) (PlaythroughComplete, error) {
+	var playthrough Playthrough
+	query := `SELECT playthrough.id, playthrough.name, playthrough.description, playthrough.status, playthrough.game_id, playthrough.platform_id FROM playthrough
+	WHERE playthrough.id = $1;`
+
+	var detail PlaythroughDetail
+
+	var objectives []PlaythroughObjective
+
+	var playthroughResponse PlaythroughComplete
+
+	rows := ps.db.QueryRowContext(ctx, query, id)
+	rows.Scan(&playthrough.ID, 
+		&playthrough.Name, 
+		&playthrough.Description, 
+		&playthrough.Status, 
+		&playthrough.GameID, 
+		&playthrough.PlatformID)
+	playthroughResponse.Playthrough = playthrough
+
+	err := ps.getPlaythroughDetail(&detail, id, ctx)
+	if err != nil {
+		return playthroughResponse, err
+	}
+	playthroughResponse.Game_Info = detail
+	
+
+	err = ps.getPlaythroughObjectives(&objectives, id, ctx)
+	if err != nil {
+		return playthroughResponse, err
+	}
+	playthroughResponse.Objectives  = objectives
+	
+	return playthroughResponse, nil
+}
+
+func (ps *PlaythroughStore) getPlaythroughDetail(detail *PlaythroughDetail, playthrough_id int64, ctx context.Context)(error){
+	query := `SELECT game.title, platform.name
+	FROM playthrough
+	INNER JOIN game ON game.id = playthrough.game_id
+	INNER JOIN platform ON platform.id = platform_id
+	WHERE playthrough.id = $1;`
+
+	rows := ps.db.QueryRowContext(ctx, query, playthrough_id)
+	rows.Scan(&detail.Game_Name,
+	&detail.Platform_Name)
+
+	return nil
+}
+
+func (ps *PlaythroughStore) getPlaythroughObjectives(objectives *[]PlaythroughObjective, playthrough_id int64, ctx context.Context) error {
+	query := `SELECT objective.id, 
+	objective.name,
+	objective.type,
+	objective.description,
+	objective.priority,
+	objective.is_completed,
+	objective.parent_id,
+	objective.playthrough_id
+	FROM objective
+	WHERE objective.playthrough_id = $1;`
+
+	rows, err := ps.db.QueryContext(ctx, query, playthrough_id)
+	if err  != nil {
+		return err
+	}
+
+	for rows.Next(){
+		var objective PlaythroughObjective
+		if err := rows.Scan(
+			&objective.ID,
+			&objective.Name,
+			&objective.Objective_Type,
+			&objective.Description,
+			&objective.Priority,
+			&objective.Is_Completed,
+			&objective.Parent_ID,
+			&objective.Playthrough_ID,
+		); err != nil {
+			return err
+		}
+
+		*objectives = append(*objectives, objective)
+	}
+
+	return nil
 }

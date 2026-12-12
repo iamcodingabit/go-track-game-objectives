@@ -8,6 +8,7 @@ import (
 
 type playthroughStore interface{
 	List(ctx context.Context) ([]store.Playthrough, error)
+	GetObjectivesByPlaythroughId(id int64, ctx context.Context) (store.PlaythroughComplete, error)
 }
 
 type PlaythroughHandler struct{
@@ -28,4 +29,20 @@ func (ph *PlaythroughHandler) GetAllPlaythroughHandler(w http.ResponseWriter, r 
 	}
 
 	writeResponse(w, playthroughs)
+}
+
+func (ph *PlaythroughHandler) GetPlaythroughObjectivesHandler(w http.ResponseWriter, r *http.Request){
+	id, err := getIdFromPath(r)
+	if err!=nil{
+		http.Error(w, "first thing first", http.StatusInternalServerError)
+		return
+	}
+
+	playthroughObjectives, err := ph.store.GetObjectivesByPlaythroughId(id, r.Context())
+	if err!=nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	writeResponse(w, playthroughObjectives)
 }
