@@ -12,6 +12,7 @@ type playthroughStore interface{
 	GetObjectivesByPlaythroughId(id int64, ctx context.Context) (store.PlaythroughComplete, error)
 	UpdateObjectiveStatus(ctx context.Context, objective_id int64) (store.UpdatedPlaythrough, error)
 	AddPlaythrough(ctx context.Context, name, description string, game_id, platform_id int64) (store.Playthrough, error)
+	AddObjective(ctx context.Context, name, objType, description string, priority, is_completed, playthrough_id int64) (store.PlaythroughObjective, error)
 }
 
 type PlaythroughHandler struct{
@@ -43,7 +44,7 @@ type PlaythroughResponse struct{
 	Platform_ID int64 `json:"platform_id"`
 }
 
-func(ph *PlaythroughHandler) AddPlaythroughHandler (w http.ResponseWriter, r *http.Request){
+func(ph *PlaythroughHandler) AddPlaythroughHandler(w http.ResponseWriter, r *http.Request){
 	//Get body info
 	var body PlaythroughResponse
 
@@ -65,6 +66,52 @@ func(ph *PlaythroughHandler) AddPlaythroughHandler (w http.ResponseWriter, r *ht
 	body.Status = res.Status
 	body.Game_ID = res.GameID
 	body.Platform_ID = res.PlatformID
+
+	writeResponse(w, body)
+}
+
+type PlaythroughObjectiveResponse struct{
+	ID int64 `json:"id,omitempty"`
+	Name string `json:"name"`
+	Objective_Type string `json:"type,omitempty"`
+	Description string `json:"description,omitempty"`
+	Priority int64 `json:"priority,omitempty"`
+	Is_Completed int64 `json:"is_completed,omitempty"`
+	Parent_ID int64 `json:"parent_id,omitempty"`
+	Playthrough_ID int64 `json:"playthrough_id,omitempty"`
+}
+
+func (ph *PlaythroughHandler) AddObjectiveHandler(w http.ResponseWriter, r *http.Request){
+	var body PlaythroughObjectiveResponse
+
+	err := json.NewDecoder(r.Body).Decode(&body)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	playthrough_id, err := getIdFromPath(r)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	res, err := ph.store.AddObjective(r.Context(), body.Name, body.Objective_Type, body.Description, body.Priority, body.Is_Completed, playthrough_id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	body = PlaythroughObjectiveResponse{
+		ID: res.ID,
+		Name: res.Name,
+		Objective_Type: res.Objective_Type,
+		Description: res.Description,
+		Priority: res.Priority,
+		Is_Completed: res.Is_Completed,
+		Parent_ID: res.Parent_ID,
+		Playthrough_ID: res.Playthrough_ID,
+	}
 
 	writeResponse(w, body)
 }

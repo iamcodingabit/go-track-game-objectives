@@ -51,14 +51,14 @@ type PlaythroughComplete struct {
 }
 
 type PlaythroughObjective struct {
- 	ID int
+ 	ID int64
 	Name string
 	Objective_Type string
 	Description string
-	Priority int
+	Priority int64
 	Is_Completed int64
-	Parent_ID any
-	Playthrough_ID int
+	Parent_ID int64
+	Playthrough_ID int64
 }
 
 func (ps *PlaythroughStore) List(ctx context.Context) ([]Playthrough, error) {
@@ -170,7 +170,7 @@ func (ps *PlaythroughStore) getPlaythroughObjectives(objectives *[]PlaythroughOb
 	objective.description,
 	objective.priority,
 	objective.is_completed,
-	objective.parent_id,
+	COALESCE(objective.parent_id, 0),
 	objective.playthrough_id
 	FROM objective
 	WHERE objective.playthrough_id = $1;`
@@ -255,4 +255,44 @@ func (ps *PlaythroughStore) checkObjectiveIsCompleted(ctx context.Context, objec
 	}
 
 	return updatedStatus
+}
+
+func (ps *PlaythroughStore) AddObjective(ctx context.Context, name, objType, description string, priority, is_completed, playthrough_id int64) (PlaythroughObjective, error){
+	/*
+		"name": "Collect 100 rupees",
+		"type": "Grinding",
+		"description": "just in case",
+		"playthrough_id": 3
+	
+	*/
+	var newObjective PlaythroughObjective
+	query := `INSERT INTO objective(name, type, description, priority, is_completed, playthrough_id)
+	VALUES($1, $2, $3, $4, $5, $6) RETURNING id, name, type, description, priority, is_completed, playthrough_id
+	`	
+
+	rows := ps.db.QueryRowContext(ctx, query, name, objType, description, priority, is_completed, playthrough_id)
+	if err := rows.Err(); err != nil {
+		return newObjective, err
+	}
+	rows.Scan(&newObjective.ID,
+		&newObjective.Name,
+		&newObjective.Objective_Type,
+		&newObjective.Priority,
+		&newObjective.Is_Completed,
+		&newObjective.Parent_ID,
+		&newObjective.Playthrough_ID,
+	)
+
+	/*
+		ID int
+		Name string
+		Objective_Type string
+		Description string
+		Priority int
+		Is_Completed int64
+		Parent_ID any
+		Playthrough_ID int
+	*/
+
+	return newObjective, nil
 }
