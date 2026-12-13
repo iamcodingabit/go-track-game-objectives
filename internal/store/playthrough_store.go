@@ -85,6 +85,28 @@ func (ps *PlaythroughStore) List(ctx context.Context) ([]Playthrough, error) {
 	return playthroughs, nil
 }
 
+func (ps *PlaythroughStore) AddPlaythrough(ctx context.Context, name, description string, game_id, platform_id int64) (Playthrough, error){
+	var newPlaythrough Playthrough
+	query := `
+		INSERT INTO playthrough (name, description, game_id, platform_id) 
+		VALUES($1, $2, $3, $4) RETURNING id, name, description, status, game_id, platform_id;
+	`
+	rows := ps.db.QueryRowContext(ctx, query, name, description, game_id, platform_id)
+	if err := rows.Err(); err != nil {
+		return newPlaythrough, err
+	}
+	rows.Scan(
+		&newPlaythrough.ID,
+		&newPlaythrough.Name,
+		&newPlaythrough.Description,
+		&newPlaythrough.Status,
+		&newPlaythrough.GameID,
+		&newPlaythrough.PlatformID,
+	)
+
+	return newPlaythrough, nil
+}
+
 func (ps *PlaythroughStore) GetObjectivesByPlaythroughId(id int64, ctx context.Context) (PlaythroughComplete, error) {
 	var playthrough Playthrough
 	query := `SELECT playthrough.id, 
