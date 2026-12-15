@@ -16,8 +16,6 @@ async function loadGames(): Promise<Game[]>{
   return games;
 }
 
-const games = await loadGames();
-
 function App() {
   //const [count, setCount] = useState(0)
   const [games, setGames] = useState<Game[]>([]);
