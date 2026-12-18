@@ -30,6 +30,7 @@ func(gh *GameHandler) GetAllGamesHandler(w http.ResponseWriter, r *http.Request)
 }
 
 func(gh *GameHandler) GetGameByIdHandler(w http.ResponseWriter, r *http.Request){
+	w.Header().Set("Access-Control-Allow-Origin", "*")
 	idStr := r.PathValue("id")
 	id, err := strconv.ParseInt(idStr, 10, 64)
 	if err != nil {
