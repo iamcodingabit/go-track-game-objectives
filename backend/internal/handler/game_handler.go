@@ -44,6 +44,8 @@ func(gh *GameHandler) GetGameByIdHandler(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
+	
+
 	writeResponse(w, game)
 }
 
