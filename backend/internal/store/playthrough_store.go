@@ -296,3 +296,35 @@ func (ps *PlaythroughStore) AddObjective(ctx context.Context, name, objType, des
 
 	return newObjective, nil
 }
+
+func (ph *PlaythroughStore) GetPlaythroughsByGameId(ctx context.Context, game_id int64) ([]Playthrough, error) {
+	var playthroughs []Playthrough
+	query := `SELECT * FROM playthrough WHERE game_id = $1`
+
+	rows, err :=  ph.db.QueryContext(ctx, query, game_id)
+	if err != nil {
+		return playthroughs, err
+	}
+
+	for rows.Next() {
+		var playthrough Playthrough
+		if err := rows.Scan(
+			&playthrough.ID,
+			&playthrough.Name,
+			&playthrough.Description,
+			&playthrough.Status,
+			&playthrough.GameID,
+			&playthrough.PlatformID,
+		); err != nil {
+			return playthroughs, err
+		}
+
+		playthroughs = append(playthroughs, playthrough)
+	}
+
+	if err := rows.Err(); err != nil {
+		return playthroughs, err
+	}
+
+	return playthroughs, nil
+}
