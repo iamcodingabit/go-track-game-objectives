@@ -13,6 +13,7 @@ type playthroughStore interface{
 	UpdateObjectiveStatus(ctx context.Context, objective_id int64) (store.UpdatedPlaythrough, error)
 	AddPlaythrough(ctx context.Context, name, description string, game_id, platform_id int64) (store.Playthrough, error)
 	AddObjective(ctx context.Context, name, objType, description string, priority, is_completed, playthrough_id int64) (store.PlaythroughObjective, error)
+	GetPlaythroughsByGameId(ctx context.Context, game_id int64) ([]store.PlaythroughPlatform, error)
 }
 
 type PlaythroughHandler struct{
@@ -141,4 +142,22 @@ func (ph *PlaythroughHandler) UpdateObjectiveHandler(w http.ResponseWriter, r *h
 
 	updatedPlaythroughObjective, err := ph.store.UpdateObjectiveStatus(r.Context(), objective_id)
 	writeResponse(w, updatedPlaythroughObjective)
+}
+
+func (ph *PlaythroughHandler)GetPlaythroughtsByIdHandler(w http.ResponseWriter, r *http.Request){
+	game_id, err := getIdFromPath(r)
+	if err!= nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	res, err := ph.store.GetPlaythroughsByGameId(r.Context(), game_id)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
+
+	
+
+	writeResponse(w, res)
 }

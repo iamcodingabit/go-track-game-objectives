@@ -297,34 +297,44 @@ func (ps *PlaythroughStore) AddObjective(ctx context.Context, name, objType, des
 	return newObjective, nil
 }
 
-func (ph *PlaythroughStore) GetPlaythroughsByGameId(ctx context.Context, game_id int64) ([]Playthrough, error) {
-	var playthroughs []Playthrough
-	query := `SELECT * FROM playthrough WHERE game_id = $1`
+type PlaythroughPlatform struct {
+	Playthrough Playthrough
+	Platform Platform
+}
+
+func (ph *PlaythroughStore) GetPlaythroughsByGameId(ctx context.Context, game_id int64) ([]PlaythroughPlatform, error) {
+	var playthroughPlatforms []PlaythroughPlatform
+	query := `SELECT playthrough.*, platform.* FROM playthrough 
+	INNER JOIN platform ON playthrough.platform_id = platform.id
+	WHERE playthrough.game_id = $1;`
 
 	rows, err :=  ph.db.QueryContext(ctx, query, game_id)
 	if err != nil {
-		return playthroughs, err
+		return playthroughPlatforms, err
 	}
 
 	for rows.Next() {
-		var playthrough Playthrough
+		//var playthrough Playthrough
+		var pplat PlaythroughPlatform
 		if err := rows.Scan(
-			&playthrough.ID,
-			&playthrough.Name,
-			&playthrough.Description,
-			&playthrough.Status,
-			&playthrough.GameID,
-			&playthrough.PlatformID,
+			&pplat.Playthrough.ID,
+			&pplat.Playthrough.Name,
+			&pplat.Playthrough.Description,
+			&pplat.Playthrough.Status,
+			&pplat.Playthrough.GameID,
+			&pplat.Playthrough.PlatformID,
+			&pplat.Platform.ID,
+			&pplat.Platform.Name,
 		); err != nil {
-			return playthroughs, err
+			return playthroughPlatforms, err
 		}
 
-		playthroughs = append(playthroughs, playthrough)
+		playthroughPlatforms = append(playthroughPlatforms, pplat)
 	}
 
 	if err := rows.Err(); err != nil {
-		return playthroughs, err
+		return playthroughPlatforms, err
 	}
 
-	return playthroughs, nil
+	return playthroughPlatforms, nil
 }
