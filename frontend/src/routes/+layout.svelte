@@ -22,6 +22,7 @@
 		color: var(--primary-color);
 		background-color: var(--third-color);
 		padding: 0; margin: 0;
+		overflow-x: clip
 	}
 
 	:global(a) {
@@ -58,6 +59,7 @@
     }
 
     :global(.catalog__card) {
+		position: relative;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -75,18 +77,30 @@
     :global(.catalog__card:hover){
 		border-color: var(--primary-color);
         border-left-width: 0.5rem;
-		height: auto;
+		
     }
 
+	 :global(.hint_right){
+        position: absolute;
+        border-radius: 0.3rem;
+        z-index: 5;
+        right: 0.5rem;
+        bottom: 0.5rem;
+        color: var(--secondary-color);
+        background-color: var(--fourth-color);
+        padding: 0.2rem;
+        opacity: 0;
+		transition: opacity 300ms ease-in-out;
+    }
+	
+	:global(.catalog__card:hover .hint_right){
+		opacity: 1;
+    }
 	:global(.truncate) {
 		text-wrap:nowrap;
 		overflow:hidden;
 		text-overflow: ellipsis;
 	}
-
-	:global(.catalog__card:hover .truncate){
-		text-wrap:wrap;
-    }
 
     :global(.catalog__card:hover .catalog__card__link) {
         
