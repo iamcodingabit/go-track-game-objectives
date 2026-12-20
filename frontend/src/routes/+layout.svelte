@@ -2,6 +2,7 @@
 	import favicon from '#lib/assets/favicon.svg';
 	import Navbar from '#lib/components/Navbar/Navbar.svelte';
 	import type { LayoutProps } from './$types';
+	import "#lib/style/animation.css"
 
 	let { children }: LayoutProps = $props();
 </script>
@@ -13,7 +14,6 @@
 		--third-color: #38598b;
 		--fourth-color: #113f67;
 
-		
 		font-family: sans-serif;
 		font-size: 16px;
 	}
@@ -28,19 +28,69 @@
 		color: var(--primary-color);
         text-decoration: none;
 		cursor: pointer;
+	}
+
+	:global(.link) {
+		color: var(--primary-color);
+		cursor: pointer;
 		text-decoration: underline;
 		transition: color 200ms ease-in-out, text-decoration 200ms ease-in-out;
 	}
 
-	:global(a:hover) {
+	:global(.link:hover) {
 		color: var(--secondary-color);
 	}
 
-	.container {
-		margin: 0 auto;
-		padding: 1.5rem 0;
-		max-width: 1200px;
+	:global(h1, h2, h3, h4, h5, h6, p) {
+		margin: 0;
 	}
+
+	:global(.container) {
+		margin: 0 auto;
+		max-width: 800px;
+	}
+
+	:global(.catalog) {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-content: center;
+        gap: 0.5rem;
+    }
+
+    :global(.catalog__card) {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        width: auto;
+		height: 4em;
+        border: 1px solid var(--secondary-color);
+        padding: 1rem;
+		transition-property: border;
+		transition-duration: 200ms;
+		transition-timing-function: ease-in-out;
+		overflow:hidden;
+		animation: riseUp 300ms ease-in-out both;
+    }
+
+    :global(.catalog__card:hover){
+		border-color: var(--primary-color);
+        border-left-width: 0.5rem;
+		height: auto;
+    }
+
+	:global(.truncate) {
+		text-wrap:nowrap;
+		overflow:hidden;
+		text-overflow: ellipsis;
+	}
+
+	:global(.catalog__card:hover .truncate){
+		text-wrap:wrap;
+    }
+
+    :global(.catalog__card:hover .catalog__card__link) {
+        
+    }
 </style>
 
 <svelte:head>
@@ -48,7 +98,5 @@
 </svelte:head>
 
 <Navbar />
+{@render children()}
 
-<div class="container">
-	{@render children()}
-</div>

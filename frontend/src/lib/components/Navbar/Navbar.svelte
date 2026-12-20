@@ -4,10 +4,11 @@
 </script>
 <style>
     .navbar {
-        border: 1px solid var(--primary-color);
+        border-bottom: 2px solid var(--primary-color);
         display: flex;
         flex: 1 1 0;
         padding: 1rem;
+        margin-bottom: 1rem;
     }
 
     .navbar__menu {
@@ -28,10 +29,10 @@
     }
 </style>
 
-<nav class="navbar">
-    <div class="navbar__group"><a class="navbar__group__link" href={resolve("/")}>Home</a></div>
+<nav class="navbar container">
+    <div class="link navbar__group"><a class="navbar__group__link" href={resolve("/")}>Home</a></div>
     <ul class="navbar__group navbar__menu">
-        <li><a class="navbar__group__link" href={resolve("/game")}>Games</a></li>
-        <li><a class="navbar__group__link">Playthrough</a></li>
+        <li><a class="link navbar__group__link" href={resolve("/game")}>Games</a></li>
+        <li><a class="link navbar__group__link">Playthrough</a></li>
     </ul>
 </nav>
