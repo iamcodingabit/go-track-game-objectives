@@ -28,5 +28,22 @@ export const actions = {
             const result = await response.json();
             console.log('Success:', result);
         }
+    },
+    delete: async({request}) => {
+        const data = await request.formData();
+        const id = Number(data.get('id'));
+
+        const response = await fetch(`http://localhost:8080/api/game/${id}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({id})
+        })
+
+        if (response.ok) {
+            const result = await response.json();
+            console.log('Success:', result);
+        }
     }
 } satisfies Actions;
