@@ -17,7 +17,7 @@ type GameStore struct {
 }
 
 func (gs *GameStore) GetAllGames(ctx context.Context) ([]Game, error){
-	rows, err := gs.db.QueryContext(ctx, `SELECT id, title, genre FROM game`)
+	rows, err := gs.db.QueryContext(ctx, `SELECT id, title, genre FROM game ORDER BY title`)
 	if err != nil {
 		return nil, err
 	}

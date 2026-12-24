@@ -1,3 +1,33 @@
 @import 'tailwindcss';
 @plugin '@tailwindcss/forms';
 @plugin '@tailwindcss/typography';
+
+:root {
+    @apply bg-slate-800
+    text-slate-200
+    text-[16px];
+    
+}
+
+.container{
+    @apply max-w-1/2 ml-auto mr-auto;
+}
+
+input {
+    @apply bg-slate-800
+}
+
+@theme {
+    --animate-rise-up: riseUp 200ms ease-in-out both;
+
+    @keyframes riseUp {
+        0% {
+            opacity: 0;
+            translate: 0 20px;
+        },
+        100% {
+            opacity: 1;
+            translate: 0 0;
+        }
+    }
+}
